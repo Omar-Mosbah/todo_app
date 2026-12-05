@@ -38,7 +38,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void _loadTasks() async {
     // await Future.delayed(Duration(seconds: 10));
     final pref = await SharedPreferences.getInstance();
-    
+
     // Load tasks from SharedPreferences the format is a String
     final task = pref.getString('tasks');
     print('tasks from pref:$task');
@@ -55,9 +55,12 @@ class _HomeScreenState extends State<HomeScreen> {
       // isLoading = false;
     });
   }
+
   void _calculateTaskCounts() {
     countTotalTasks = taskMapped.length;
-    countCompletedTasks = taskMapped.where((task) => task.isDone == true).length;
+    countCompletedTasks = taskMapped
+        .where((task) => task.isDone == true)
+        .length;
     completedTaskPercentage = countTotalTasks > 0
         ? (countCompletedTasks / countTotalTasks) * 100
         : 0.0;
@@ -168,10 +171,14 @@ class _HomeScreenState extends State<HomeScreen> {
                             height: 48,
                             child: CircularProgressIndicator(
                               value: taskMapped.isNotEmpty
-                                  ? taskMapped.where((task) => task.isDone).length /
-                                      taskMapped.length
+                                  ? taskMapped
+                                            .where((task) => task.isDone)
+                                            .length /
+                                        taskMapped.length
                                   : 0.0,
-                              valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF15B86C)),
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                Color(0xFF15B86C),
+                              ),
                               backgroundColor: Color(0xFFC6C6C6),
                               strokeWidth: 4,
                             ),
@@ -209,9 +216,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     // the taskUpdate is now list of json files []
                     print('$taskUpdate');
                     pref.setString("tasks", jsonEncode(taskMapped));
-                    setState(() {
-                      _loadTasks();
-                    });
+                    _loadTasks();
                   },
                 ),
               ),
