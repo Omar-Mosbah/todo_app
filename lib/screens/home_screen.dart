@@ -16,6 +16,9 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   String? name;
   List<Task> taskMapped = [];
+  int countTotalTasks = 0;
+  int countCompletedTasks = 0;
+  double completedTaskPercentage = 0.0;
   // bool isDone = false;
   // bool isLoading = true;
   @override
@@ -46,11 +49,18 @@ class _HomeScreenState extends State<HomeScreen> {
           .map((element) => Task.fromJson(element))
           .toList();
     }
-    ;
     setState(() {
       taskMapped;
+      _calculateTaskCounts();
       // isLoading = false;
     });
+  }
+  void _calculateTaskCounts() {
+    countTotalTasks = taskMapped.length;
+    countCompletedTasks = taskMapped.where((task) => task.isDone == true).length;
+    completedTaskPercentage = countTotalTasks > 0
+        ? (countCompletedTasks / countTotalTasks) * 100
+        : 0.0;
   }
 
   @override
@@ -106,7 +116,72 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ],
               ),
-
+              SizedBox(height: 24),
+              // Achieved Tasks
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  color: Color(0xFF282828),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Achieved Tasks",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w400,
+                            color: Color(0xFFFFFCFC),
+                          ),
+                        ),
+                        Text(
+                          "$countCompletedTasks of $countTotalTasks completed",
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w400,
+                            color: Color(0xFFC6C6C6),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Spacer(),
+                    Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Text(
+                          "${completedTaskPercentage.round()}%",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w400,
+                            color: Color(0xFFFFFCFC),
+                          ),
+                        ),
+                        Transform.rotate(
+                          angle: -3.14 / 2,
+                          child: SizedBox(
+                            width: 48,
+                            height: 48,
+                            child: CircularProgressIndicator(
+                              value: taskMapped.isNotEmpty
+                                  ? taskMapped.where((task) => task.isDone).length /
+                                      taskMapped.length
+                                  : 0.0,
+                              valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF15B86C)),
+                              backgroundColor: Color(0xFFC6C6C6),
+                              strokeWidth: 4,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
               SizedBox(height: 24),
               Text(
                 "My Tasks",
@@ -134,6 +209,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     // the taskUpdate is now list of json files []
                     print('$taskUpdate');
                     pref.setString("tasks", jsonEncode(taskMapped));
+                    setState(() {
+                      _loadTasks();
+                    });
                   },
                 ),
               ),
