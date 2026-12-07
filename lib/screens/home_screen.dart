@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:todo_app/screens/add_task.dart';
 import 'package:todo_app/models/task.dart';
+import 'package:todo_app/widgets/high_priority_tasks_widget.dart';
 import 'package:todo_app/widgets/tasks_list_widget.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -189,6 +190,18 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
               ),
+              SizedBox(height: 24),
+              HighPriorityTasksWidget(
+                tasks: taskMapped, 
+                onTaskChanged: (bool? value, index) async {
+                setState((){
+                  taskMapped[index!].isDone = value ?? false;
+                });
+                final pref = await SharedPreferences.getInstance();
+                final List<dynamic> taskUpdate = taskMapped.map((taskInst) => taskInst.toJson()).toList();
+                pref.setString("tasks", jsonEncode(taskUpdate));
+                _calculateTaskCounts();
+              }),
               SizedBox(height: 24),
               Text(
                 "My Tasks",
