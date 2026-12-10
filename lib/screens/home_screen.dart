@@ -67,6 +67,16 @@ class _HomeScreenState extends State<HomeScreen> {
         : 0.0;
   }
 
+  void _completeTaskFn(bool? value, int? index) async{
+    setState((){
+          taskMapped[index!].isDone = value ?? false;
+        });
+        final pref = await SharedPreferences.getInstance();
+        final List<dynamic> taskUpdate = taskMapped.map((taskInst) => taskInst.toJson()).toList();
+        pref.setString("tasks", jsonEncode(taskUpdate));
+        _calculateTaskCounts();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -192,16 +202,11 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               SizedBox(height: 24),
               HighPriorityTasksWidget(
-                tasks: taskMapped, 
-                onTaskChanged: (bool? value, index) async {
-                setState((){
-                  taskMapped[index!].isDone = value ?? false;
-                });
-                final pref = await SharedPreferences.getInstance();
-                final List<dynamic> taskUpdate = taskMapped.map((taskInst) => taskInst.toJson()).toList();
-                pref.setString("tasks", jsonEncode(taskUpdate));
-                _calculateTaskCounts();
-              }),
+                tasks: taskMapped,
+                onTaskChanged: (bool? value, index) {
+                  _completeTaskFn(value, index);
+                },
+              ),
               SizedBox(height: 16),
               Text(
                 "My Tasks",
@@ -214,22 +219,8 @@ class _HomeScreenState extends State<HomeScreen> {
               Expanded(
                 child: TasksListWidget(
                   task: taskMapped,
-                  onTaskChanged: (bool? value, index) async {
-                    setState(() {
-                      taskMapped[index!].isDone = value ?? false;
-                    });
-                    // get instance at the need i will set string will the new list
-                    // all values is modified together.
-                    final pref = await SharedPreferences.getInstance();
-                    // the task is now list of Task instance []
-                    print('$taskMapped');
-                    final List<dynamic> taskUpdate = taskMapped
-                        .map((taskInst) => taskInst.toJson())
-                        .toList();
-                    // the taskUpdate is now list of json files []
-                    print('$taskUpdate');
-                    pref.setString("tasks", jsonEncode(taskMapped));
-                    _loadTasks();
+                  onTaskChanged: (bool? value, index)  {
+                     _completeTaskFn(value, index);
                   },
                 ),
               ),
@@ -240,3 +231,5 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 }
+
+
