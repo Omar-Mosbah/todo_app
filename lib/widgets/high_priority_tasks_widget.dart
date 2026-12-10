@@ -15,8 +15,7 @@ class HighPriorityTasksWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     highPriorityTasks.addAll(tasks.where((task) => task.isHighPriority));
     return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16.0),
+      padding: const EdgeInsets.only(bottom: 16.0),
       decoration: BoxDecoration(
         color: Color(0xFF282828),
         borderRadius: BorderRadius.circular(8.0),
@@ -24,50 +23,52 @@ class HighPriorityTasksWidget extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'High Priority Tasks',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w400,
-              color: Color(0xFFFFFCFC),
+          Padding(
+            padding: const EdgeInsets.only(top:16.0,left: 16.0,bottom: 8.0),
+            child: Text(
+              'High Priority Tasks',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w400,
+                color: Color(0xFF15B86C),
+              ),
             ),
           ),
           ...highPriorityTasks.map(
-            (task) => Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Checkbox(
-                      splashRadius: 20,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      activeColor: Color(0xFF15B86C),
-                      checkColor: Color(0xFFFFFCFC),
-                      value: task.isDone,
-                      onChanged: (bool? value) async {
-                        await onTaskChanged(value, tasks.indexOf(task));
-                      },
+            (task) => SizedBox(
+              height: 32,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Checkbox(
+                    splashRadius: 20,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(4),
                     ),
-                    Text(
-                      '${task.taskName}',
-                      textAlign: TextAlign.start,
-                      style: TextStyle(
-                        decoration: task.isDone
-                            ? TextDecoration.lineThrough
-                            : TextDecoration.none,
-                        fontSize: 16,
-                        color: task.isDone
-                            ? Color(0xFFC6C6C6)
-                            : Color(0xFFFFFCFC),
-                      ),
-                      maxLines: 1,
+                    activeColor: Color(0xFF15B86C),
+                    checkColor: Color(0xFFFFFCFC),
+                    value: task.isDone,
+                    onChanged: (bool? value) async {
+                      await onTaskChanged(value, tasks.indexOf(task));
+                    },
+                  ),
+                  Text(
+                    '${task.taskName}',
+                    textAlign: TextAlign.start,
+                    style: TextStyle(
+                      decoration: task.isDone
+                          ? TextDecoration.lineThrough
+                          : TextDecoration.none,
+                      fontSize: 16,
+                      color: task.isDone
+                          ? Color(0xFFC6C6C6)
+                          : Color(0xFFFFFCFC),
                     ),
-                  ],
-                ),
-              ],
+                    maxLines: 1,
+                  ),
+                ],
+              ),
             ),
           ),
         ],

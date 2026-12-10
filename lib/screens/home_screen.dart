@@ -202,7 +202,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 pref.setString("tasks", jsonEncode(taskUpdate));
                 _calculateTaskCounts();
               }),
-              SizedBox(height: 24),
+              SizedBox(height: 16),
               Text(
                 "My Tasks",
                 style: TextStyle(fontSize: 20, color: Color(0xFFFFFCFC)),
