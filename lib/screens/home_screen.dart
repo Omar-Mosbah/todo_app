@@ -203,9 +203,7 @@ class _HomeScreenState extends State<HomeScreen> {
               SizedBox(height: 24),
               HighPriorityTasksWidget(
                 tasks: taskMapped,
-                onTaskChanged: (bool? value, index) {
-                  _completeTaskFn(value, index);
-                },
+                onTaskChanged: _completeTaskFn,
               ),
               SizedBox(height: 16),
               Text(
@@ -219,9 +217,7 @@ class _HomeScreenState extends State<HomeScreen> {
               Expanded(
                 child: TasksListWidget(
                   task: taskMapped,
-                  onTaskChanged: (bool? value, index)  {
-                     _completeTaskFn(value, index);
-                  },
+                  onTaskChanged: _completeTaskFn,
                 ),
               ),
             ],
